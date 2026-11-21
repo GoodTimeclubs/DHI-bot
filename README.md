@@ -154,6 +154,9 @@ jeweiligen Browser-Tab. Erzeugen z. B. mit `openssl rand -hex 24`.
   Namen im Freitext erkennt der Filter nicht; der Widget-Fuß bittet deshalb
   ausdrücklich, keine Namen, Kontakt- oder Gesundheitsdaten einzugeben. Einträge
   mit trotzdem eingegebenen Personendaten lassen sich im Dashboard löschen.
+- **Gesundheitsangaben (Art. 9 DSGVO) werden nicht im Klartext gespeichert:**
+  Enthält eine Frage Stichworte wie Angst, Rauchen, Abnehmen oder Schlaf, landen nur
+  Thema („Hypnose-Sitzung“) und Zeitpunkt im Log, Frage und Antwort nicht.
 - **Speicherbegrenzung:** Einträge werden nach `ANFRAGEN_AUFBEWAHRUNG_TAGE`
   (Standard 90) automatisch gelöscht. `ANFRAGEN_LOG=0` schaltet das Log ganz ab.
 - QS-Läufe (`X-DHI-Test`) werden nicht protokolliert.

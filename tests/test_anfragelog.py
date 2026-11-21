@@ -93,3 +93,20 @@ def test_loeschen():
 def test_gespraechs_id_wird_bereinigt():
     anfragelog.speichern("<script>x</script>", "x.de", "F", "A", "llm")
     assert anfragelog.auswertung()["anfragen"][0]["gespraech"] == "scriptxscript"
+
+
+@pytest.mark.parametrize("frage", [
+    "Ich habe seit Jahren Panikattacken, hilft Hypnose?",
+    "Wann ist ein Termin? Ich will mit dem Rauchen aufhören",
+    "Kann man mit Hypnose abnehmen?",
+])
+def test_gesundheitsangaben_werden_nicht_im_klartext_gespeichert(frage):
+    anfragelog.speichern("g1", "praxen.deutsches-hypnoseinstitut.de", frage, "Bitte Arzt fragen …", "llm")
+    e = anfragelog.auswertung(tage=1)["anfragen"][0]
+    assert e["frage"] == e["antwort"] == anfragelog.GESUNDHEIT_PLATZHALTER
+    assert e["thema"] == "Hypnose-Sitzung"
+
+
+def test_ich_brauche_ist_keine_gesundheitsangabe():
+    anfragelog.speichern("g1", "x", "Ich brauche einen Termin", "…", "llm")
+    assert anfragelog.auswertung(tage=1)["anfragen"][0]["frage"] == "Ich brauche einen Termin"

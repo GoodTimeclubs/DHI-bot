@@ -140,7 +140,7 @@
       <textarea placeholder="Ihre Frage…" rows="1" maxlength="1500"></textarea>
       <button title="Senden">➤</button>
     </div>
-    <div class="foot">KI-Assistent · Antworten automatisiert &amp; ohne Gewähr · Fragen werden anonym ausgewertet · bitte keine Namen, Kontakt- oder Gesundheitsdaten eingeben</div>
+    <div class="foot">KI-Assistent · Antworten automatisiert &amp; ohne Gewähr · Fragen werden ohne IP-Adresse gespeichert und befristet ausgewertet · bitte keine Namen, Kontakt- oder Gesundheitsdaten eingeben</div>
   </div>`;
 
   const btn = root.querySelector(".btn");
@@ -273,8 +273,9 @@
     btn.classList.toggle("hidden", open); // im Vollbild läge der Start-Button sonst unterm Panel
     syncAria(open);
     if (open && !msgs.childElementCount) {
-      add("bot", "Schön, dass Sie da sind! Ich bin der digitale Ausbildungsberater des DHI " +
-        "und helfe Ihnen gern bei Ausbildungswahl, Terminen, Preisen und Buchung. " +
+      // AI Act Art. 50 Abs. 1: KI-Hinweis spätestens bei der ersten Interaktion
+      add("bot", "Schön, dass Sie da sind! Ich bin ein KI-Assistent, der digitale " +
+        "Ausbildungsberater des DHI, und antworte automatisiert. Ich helfe Ihnen gern bei Ausbildungswahl, Terminen, Preisen und Buchung. " +
         "Was möchten Sie wissen?");
       renderChips();
     }

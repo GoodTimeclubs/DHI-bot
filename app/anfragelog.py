@@ -8,7 +8,8 @@ Widget pro Seitenaufruf im Arbeitsspeicher erzeugt (kein Cookie, kein
 localStorage) und die sich keiner Person zuordnen lässt.
 
 Kontaktdaten, die Besucher trotzdem eintippen (E-Mail, Telefon, IBAN), werden
-vor dem Speichern geschwärzt. Einträge älter als ANFRAGEN_AUFBEWAHRUNG_TAGE
+vor dem Speichern geschwärzt. Fragen mit Gesundheitsangaben (Art. 9 DSGVO)
+landen nur als Thema und Zeitpunkt im Log, ohne Frage- und Antworttext. Einträge älter als ANFRAGEN_AUFBEWAHRUNG_TAGE
 werden bei jedem Schreiben gelöscht.
 """
 from __future__ import annotations
@@ -47,6 +48,18 @@ _THEMEN = [
     ("Beratung & Kontakt", r"berat|kontakt|anruf|telefon|whatsapp|e-?mail|sprechen"),
     ("Hypnose-Sitzung", r"sitzung|praxis|behandl|therap|rauch|abnehm|angst|schlaf"),
 ]
+
+
+# Gesundheitsangaben sind Art.-9-Daten: solche Einträge behalten nur Thema und Zeit.
+# shortcut: Stichwortliste, erkennt nicht jede Umschreibung und auch keine harmlose
+# Folgefrage im selben Gespräch — bei Bedarf strenger fassen.
+_GESUNDHEIT = re.compile(
+    r"angst|ängst|panik|phobie|depress|trauma|burn-?out|\bstress|schmerz|\brauch|"
+    r"abnehm|übergewicht|essstör|\bsucht|süchtig|alkohol|schlaf|krank|"
+    r"diagnos|therap|medikament|zwang|tinnitus|migräne|psych",
+    re.IGNORECASE,
+)
+GESUNDHEIT_PLATZHALTER = "[Gesundheitsangabe – Text nicht gespeichert]"
 
 
 def _telefon(m: re.Match) -> str:
@@ -92,6 +105,10 @@ def _conn() -> sqlite3.Connection:
 def speichern(gespraech: str, seite: str, frage: str, antwort: str, art: str) -> None:
     jetzt = datetime.now(timezone.utc)
     grenze = (jetzt - timedelta(days=ANFRAGEN_AUFBEWAHRUNG_TAGE)).isoformat(timespec="seconds")
+    thema_ = thema(frage)
+    if _GESUNDHEIT.search(frage):
+        frage = antwort = GESUNDHEIT_PLATZHALTER
+        thema_ = "Hypnose-Sitzung"
     frage = schwaerzen(frage)
     with _lock, closing(_conn()) as c, c:
         c.execute(
@@ -102,7 +119,7 @@ def speichern(gespraech: str, seite: str, frage: str, antwort: str, art: str) ->
                 jetzt.astimezone(ZoneInfo(TIMEZONE)).date().isoformat(),
                 re.sub(r"[^\w-]", "", gespraech)[:40] or "unbekannt",
                 seite[:100] or "unbekannt",
-                thema(frage),
+                thema_,
                 frage[:1500],
                 schwaerzen(antwort)[:4000],
                 art,

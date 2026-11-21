@@ -154,7 +154,7 @@ def test_desktop_panel_schwebt(desktop):
 def test_desktop_begruessung_und_chips(desktop):
     """T03: Begrüßung + 4 Vorschlags-Chips erscheinen beim Öffnen."""
     w = open_chat(desktop)
-    expect(w.locator(".m.bot").first).to_contain_text("Ausbildungsberater")
+    expect(w.locator(".m.bot").first).to_contain_text("KI-Assistent")
     expect(w.locator(".chip")).to_have_count(4)
 
 
